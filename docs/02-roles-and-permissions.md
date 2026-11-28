@@ -137,6 +137,7 @@ Roles in Ilmiya represent logical collections of permissions suited to instituti
   - Manage tenant-wide security policies, SSO integrations, and subscription billing.
   - Assign foundation-level roles and supervise school-level administrator accounts.
   - Access tenant-wide audit trails.
+  - Hold the full permission catalog within the tenant scope. The role is seeded from `IlmiyaPermissionCatalog`, so every catalogued permission is granted automatically.
 
 #### `FOUNDATION_BOARD` (Pengurus Yayasan / Board of Trustees)
 - **Scope**: Entire Foundation (`TENANT`).
@@ -475,6 +476,8 @@ All permissions adhere strictly to `{domain}:{resource}:{action}` syntax, suppor
 
 The following matrix defines the operational capabilities assigned to each standard role under the **Hybrid Authorization Model**.
 
+> **Note**: `TENANT_ADMIN` receives every permission in `IlmiyaPermissionCatalog` within its tenant scope. The matrix shows `ALL` for that role, and new catalog entries are included automatically.
+
 ### Legend
 - **`ALL`**: Complete administrative management across the resource (`domain:resource:*` or `domain:*`).
 - **`Read`**: Read-only access across the role's scope (`Tenant` for Foundation Board, `School` for School Staff).
@@ -491,38 +494,38 @@ The following matrix defines the operational capabilities assigned to each stand
 | Resource / Capability | `SUPERADMIN` | `TENANT_ADMIN` | `FOUNDATION_BOARD` | `SCHOOL_ADMIN` | `PRINCIPAL` | `WAKA_KURIKULUM` | `WAKA_KESISWAAN` | `ACADEMIC_ADMIN` | `TEACHER` | `HOMEROOM_TEACHER` | `BURSAR` | `HR_OFFICER` | `STUDENT` | `PARENT` |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Operating Scope** | `GLOBAL` | `TENANT` | `TENANT` | `SCHOOL` | `SCHOOL` | `SCHOOL` | `SCHOOL` | `SCHOOL` | `ASSIGNED` | `HOMEROOM` | `SCHOOL/TENANT` | `SCHOOL/TENANT` | `SELF` | `WARD` |
-| **`tenant:management`** | ALL | Read | Read | — | — | — | — | — | — | — | — | — | — | — |
+| **`tenant:management`** | ALL | ALL | Read | — | — | — | — | — | — | — | — | — | — | — |
 | **`tenant:profile`** | ALL | ALL | Read | — | — | — | — | — | — | — | — | — | — | — |
 | **`tenant:school`** | ALL | ALL | Read | — | — | — | — | — | — | — | — | — | — | — |
 | **`school:profile`** | ALL | ALL | Read | ALL | Read | Read | Read | Read | Read | Read | Read | Read | Read | Read |
 | **`school:settings`** | ALL | ALL | Read | ALL | Read | — | — | — | — | — | — | — | — | — |
 | **`school:user`** | ALL | ALL | Read | ALL | Read | — | — | — | — | — | — | — | — | — |
-| **`academic:year/term`** | ALL | Read | Read | ALL | ALL | ALL | Read | Read | Read | Read | Read | Read | Read | Read |
-| **`academic:curriculum`**| ALL | Read | Read | ALL | Read | ALL | — | Read | Read | Read | — | — | — | — |
-| **`academic:course`** | ALL | Read | Read | ALL | Read | ALL | — | C / U | Read | Read | — | — | — | — |
-| **`academic:class`** | ALL | Read | Read | ALL | Read | ALL | Read | C / U | Read | Read | — | — | Scoped | Scoped |
-| **`academic:promotion`**| ALL | — | — | ALL | Approve | ALL | Read | Execute | — | Input | — | — | — | — |
-| **`student:profile`** | ALL | Read | Read | ALL | Read | Read | C / U / D | C / U | Scoped | Homeroom | Read | — | Self | Ward |
-| **`student:admission`**| ALL | Read | Read | ALL | Approve | — | ALL | Apply/Rev | — | — | Read | — | — | — |
-| **`student:enrollment`**| ALL | Read | Read | ALL | Read | Manage | ALL | ALL | — | — | — | — | — | — |
-| **`student:guardian`** | ALL | Read | Read | ALL | Read | — | Manage | ALL | — | Homeroom | Read | — | Self | Ward |
-| **`student:document`** | ALL | Read | — | ALL | Read | — | C / U / D | C / U | — | Homeroom | — | — | Self | Ward |
-| **`student:conduct`** | ALL | Read | Read | ALL | Read | Read | C / U / D | Read | Record | Record/Edit | — | — | Self | Ward |
-| **`attendance:student`**| ALL | Read | Read | ALL | Read | Read | ALL | Manage | Record | Record/Excuse | — | — | Self | Ward/Excuse |
-| **`attendance:staff`** | ALL | Read | Read | ALL | ALL | Read | Read | Read | Self | Self | — | ALL | — | — |
-| **`timetable:schedule`**| ALL | Read | Read | ALL | Read | ALL | Read | Read | Assigned | Homeroom | — | — | Self | Ward |
-| **`timetable:calendar`**| ALL | Read | Read | ALL | ALL | ALL | ALL | Read | Read | Read | Read | Read | Read | Read |
-| **`exam:schedule`** | ALL | Read | Read | ALL | Read | ALL | Read | Read | Read | Read | — | — | Self | Ward |
-| **`exam:grade`** | ALL | Read | Read | ALL | Lock | Review | — | Read | Record/Edit | Record/Edit | — | — | Self | Ward |
-| **`exam:report-card`** | ALL | Read | Read | ALL | Publish | Review | Read | Generate | Input | Generate | — | — | Self | Ward |
-| **`finance:fee`** | ALL | Read | Read | ALL | Read | — | — | Read | — | — | ALL | — | Read | Read |
-| **`finance:invoice`** | ALL | Read | Read | ALL | Read | — | — | — | — | — | ALL | — | Self | Ward |
-| **`finance:payment`** | ALL | Read | Read | ALL | Read | — | — | — | — | — | Create (No Void)| — | Self | Ward/Create |
+| **`academic:year/term`** | ALL | ALL | Read | ALL | ALL | ALL | Read | Read | Read | Read | Read | Read | Read | Read |
+| **`academic:curriculum`**| ALL | ALL | Read | ALL | Read | ALL | — | Read | Read | Read | — | — | — | — |
+| **`academic:course`** | ALL | ALL | Read | ALL | Read | ALL | — | C / U | Read | Read | — | — | — | — |
+| **`academic:class`** | ALL | ALL | Read | ALL | Read | ALL | Read | C / U | Read | Read | — | — | Scoped | Scoped |
+| **`academic:promotion`**| ALL | ALL | — | ALL | Approve | ALL | Read | Execute | — | Input | — | — | — | — |
+| **`student:profile`** | ALL | ALL | Read | ALL | Read | Read | C / U / D | C / U | Scoped | Homeroom | Read | — | Self | Ward |
+| **`student:admission`**| ALL | ALL | Read | ALL | Approve | — | ALL | Apply/Rev | — | — | Read | — | — | — |
+| **`student:enrollment`**| ALL | ALL | Read | ALL | Read | Manage | ALL | ALL | — | — | — | — | — | — |
+| **`student:guardian`** | ALL | ALL | Read | ALL | Read | — | Manage | ALL | — | Homeroom | Read | — | Self | Ward |
+| **`student:document`** | ALL | ALL | — | ALL | Read | — | C / U / D | C / U | — | Homeroom | — | — | Self | Ward |
+| **`student:conduct`** | ALL | ALL | Read | ALL | Read | Read | C / U / D | Read | Record | Record/Edit | — | — | Self | Ward |
+| **`attendance:student`**| ALL | ALL | Read | ALL | Read | Read | ALL | Manage | Record | Record/Excuse | — | — | Self | Ward/Excuse |
+| **`attendance:staff`** | ALL | ALL | Read | ALL | ALL | Read | Read | Read | Self | Self | — | ALL | — | — |
+| **`timetable:schedule`**| ALL | ALL | Read | ALL | Read | ALL | Read | Read | Assigned | Homeroom | — | — | Self | Ward |
+| **`timetable:calendar`**| ALL | ALL | Read | ALL | ALL | ALL | ALL | Read | Read | Read | Read | Read | Read | Read |
+| **`exam:schedule`** | ALL | ALL | Read | ALL | Read | ALL | Read | Read | Read | Read | — | — | Self | Ward |
+| **`exam:grade`** | ALL | ALL | Read | ALL | Lock | Review | — | Read | Record/Edit | Record/Edit | — | — | Self | Ward |
+| **`exam:report-card`** | ALL | ALL | Read | ALL | Publish | Review | Read | Generate | Input | Generate | — | — | Self | Ward |
+| **`finance:fee`** | ALL | ALL | Read | ALL | Read | — | — | Read | — | — | ALL | — | Read | Read |
+| **`finance:invoice`** | ALL | ALL | Read | ALL | Read | — | — | — | — | — | ALL | — | Self | Ward |
+| **`finance:payment`** | ALL | ALL | Read | ALL | Read | — | — | — | — | — | Create (No Void)| — | Self | Ward/Create |
 | **`finance:report`** | ALL | ALL | ALL | ALL | Read | — | — | — | — | — | ALL | — | — | — |
-| **`hr:staff`** | ALL | Read | Read | ALL | Read | Read | Read | Read | Self | Self | — | ALL | — | — |
-| **`hr:assignment`** | ALL | Read | Read | ALL | Read | ALL | — | Read | Read | Read | — | ALL | — | — |
-| **`hr:leave`** | ALL | — | — | ALL | Approve | — | — | — | Request | Request | Request | ALL | — | — |
-| **`hr:payroll`** | ALL | Read | Read | ALL | Read | — | — | — | Self | Self | Read | ALL | — | — |
+| **`hr:staff`** | ALL | ALL | Read | ALL | Read | Read | Read | Read | Self | Self | — | ALL | — | — |
+| **`hr:assignment`** | ALL | ALL | Read | ALL | Read | ALL | — | Read | Read | Read | — | ALL | — | — |
+| **`hr:leave`** | ALL | ALL | — | ALL | Approve | — | — | — | Request | Request | Request | ALL | — | — |
+| **`hr:payroll`** | ALL | ALL | Read | ALL | Read | — | — | — | Self | Self | Read | ALL | — | — |
 | **`audit:log`** | ALL | ALL | Read | ALL | Read | — | — | — | — | — | — | — | — | — |
 
 ---

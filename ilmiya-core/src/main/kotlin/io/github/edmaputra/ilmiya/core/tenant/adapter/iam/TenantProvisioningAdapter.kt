@@ -6,6 +6,7 @@ import io.github.edmaputra.iam.domain.model.Role
 import io.github.edmaputra.iam.domain.repository.RoleRepository
 import io.github.edmaputra.iam.domain.repository.UserRepository
 import io.github.edmaputra.iam.domain.tenancy.TenantId as IamTenantId
+import io.github.edmaputra.ilmiya.core.security.IlmiyaPermissionCatalog
 import io.github.edmaputra.ilmiya.core.security.IlmiyaRoles
 import io.github.edmaputra.ilmiya.core.tenant.domain.port.out.ProvisionTenantCommand
 import io.github.edmaputra.ilmiya.core.tenant.domain.port.out.TenantProvisioningPort
@@ -32,22 +33,15 @@ class TenantProvisioningAdapter(
     private val log = LoggerFactory.getLogger(javaClass)
 
     companion object {
-        val TENANT_ADMIN_PERMISSIONS: Set<String> = setOf(
-            "tenant:management:read",
-            "tenant:profile:*",
-            "tenant:school:*",
-            "tenant:subscription:read",
-            "tenant:audit:read",
-            "school:*",
-            "academic:*",
-            "student:*",
-            "attendance:*",
-            "timetable:*",
-            "exam:*",
-            "finance:*",
-            "hr:*",
-            "audit:log:*"
-        )
+        /**
+         * Full permission set granted to the [IlmiyaRoles.TENANT_ADMIN] system role.
+         *
+         * Derived from [IlmiyaPermissionCatalog] so every permission defined in the
+         * application, including newly added catalog entries, is granted automatically.
+         */
+        val TENANT_ADMIN_PERMISSIONS: Set<String> = IlmiyaPermissionCatalog.ENTRIES
+            .map { it.code }
+            .toSet()
     }
 
     override fun provisionTenant(command: ProvisionTenantCommand): TenantProvisioningResult {

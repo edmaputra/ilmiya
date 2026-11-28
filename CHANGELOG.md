@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning (v2.0.0)](https://semver.org/sp
 - Hexagonal architecture boundary enforcement with ArchUnit test suite.
 
 ### Changed
+- `TENANT_ADMIN` system role permissions now derive from `IlmiyaPermissionCatalog`, granting every catalogued permission and automatically including future entries.
+- Updated `docs/02-roles-and-permissions.md` matrix so `TENANT_ADMIN` reflects full tenant-scoped access.
 - Updated `ed-agent-standards` submodule to latest commit with multi-stack structure (`rules/java-kotlin/`, `rules/shared/`) and automated structure scanner.
 - Updated `README.md` documentation links reflecting the stack-based rule structure.
 - Upgraded `ed-iam` starter library to `0.14.0`, introducing Refresh Token Rotation (RTR), session management and token revocation blacklisting, timing side-channel and anti-enumeration defenses, passwordless magic links, TOTP MFA challenge endpoints, permission catalog support, and dedicated `ed-iam.security.filter` configuration preventing duplicate servlet filter execution.

@@ -12,6 +12,7 @@ import io.github.edmaputra.iam.domain.repository.RoleRepository
 import io.github.edmaputra.iam.domain.repository.UserRepository
 import io.github.edmaputra.iam.domain.tenancy.TenantId as IamTenantId
 import io.github.edmaputra.ilmiya.common.domain.TenantId
+import io.github.edmaputra.ilmiya.core.security.IlmiyaPermissionCatalog
 import io.github.edmaputra.ilmiya.core.security.IlmiyaRoles
 import io.github.edmaputra.ilmiya.core.tenant.domain.port.out.ProvisionTenantCommand
 import io.mockk.every
@@ -68,6 +69,12 @@ class TenantProvisioningAdapterTest {
             userRepository = userRepository,
             roleRepository = roleRepository
         )
+    }
+
+    @Test
+    fun `TENANT_ADMIN_PERMISSIONS should grant every catalogued permission`() {
+        assertThat(TenantProvisioningAdapter.TENANT_ADMIN_PERMISSIONS)
+            .containsExactlyInAnyOrderElementsOf(IlmiyaPermissionCatalog.ENTRIES.map { it.code })
     }
 
     @Test
