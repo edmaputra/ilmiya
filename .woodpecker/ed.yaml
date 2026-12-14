@@ -12,16 +12,22 @@ clone:
 
 steps:
   # ---------------------------------------------------------------
-  # 1. Tests + coverage (from ed-devops)
+  # 1. Tests + coverage
   # ---------------------------------------------------------------
   - name: test-and-coverage
     image: eclipse-temurin:25-jdk
     volumes:
       - woodpecker-gradle-cache:/root/.gradle
+    environment:
+      TZ: Asia/Jakarta
     commands:
       - echo "==> Running tests with JaCoCo coverage..."
-      - export GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx1536m -XX:+UseG1GC' -Dorg.gradle.workers.max=2"
-      - ./gradlew check jacocoAggregateReport --max-workers=2 --parallel --build-cache --no-daemon
+      - |
+        export GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx1536m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC' -Dorg.gradle.workers.max=1"
+        ./gradlew check jacocoAggregateReport \
+          --max-workers=1 --build-cache --no-daemon \
+          -Pkotlin.compiler.execution.strategy=in-process \
+          -Pkotlin.daemon.jvmargs=-Xmx1024m
       - echo "==> Verifying code coverage meets minimum threshold (80%)..."
       - |
         MIN_COV="80"
@@ -81,8 +87,8 @@ steps:
     backend_options:
       kubernetes:
         resources:
-          requests: { cpu: 1000m, memory: 1536Mi }
-          limits: { cpu: 3000m, memory: 3Gi }
+          requests: { cpu: 1000m, memory: 2Gi }
+          limits: { cpu: 3000m, memory: 4Gi }
 
   # ---------------------------------------------------------------
   # 2. Build + push the image with Jib (no Docker, no privileges)
@@ -97,22 +103,23 @@ steps:
       REG_TOKEN:
         from_secret: registry_token
     commands:
-      - export GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx1024m' -Dorg.gradle.workers.max=2"
-      - >
-        ./gradlew :ilmiya-app:jib --no-daemon
-        -Djib.to.image=git.int.edmaputra.my.id/edmaputra/ilmiya-backend:${CI_PIPELINE_NUMBER}
-        -Djib.to.auth.username="$REG_USER"
-        -Djib.to.auth.password="$REG_TOKEN"
-        -Djib.allowInsecureRegistries=true
-        -Djib.sendCredentialsOverHttp=true
+      - |
+        export GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx1024m -XX:MaxMetaspaceSize=512m' -Dorg.gradle.workers.max=1"
+        ./gradlew :ilmiya-app:jib --no-daemon \
+          -Pkotlin.compiler.execution.strategy=in-process \
+          -Djib.to.image=git.int.edmaputra.my.id/edmaputra/ilmiya-backend:${CI_PIPELINE_NUMBER} \
+          -Djib.to.auth.username="$REG_USER" \
+          -Djib.to.auth.password="$REG_TOKEN" \
+          -Djib.allowInsecureRegistries=true \
+          -Djib.sendCredentialsOverHttp=true
     backend_options:
       kubernetes:
         resources:
-          requests: { cpu: 500m, memory: 1Gi }
-          limits: { cpu: 2000m, memory: 2Gi }
+          requests: { cpu: 500m, memory: 1536Mi }
+          limits: { cpu: 2000m, memory: 3Gi }
 
   # ---------------------------------------------------------------
-  # 3. Bump the tag in homelabs → Argo CD deploys (active from Phase 8B)
+  # 3. Bump the tag in homelabs -> Argo CD deploys (active from Phase 8B)
   # ---------------------------------------------------------------
   - name: bump-homelabs
     image: alpine/git:latest
