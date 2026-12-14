@@ -118,14 +118,18 @@ steps:
     image: alpine/git:latest
     environment:
       GH_TOKEN:
-        from_secret: homelabs_token
+        from_secret: homelab_token
     commands:
       - git clone --depth 1 https://x-access-token:$GH_TOKEN@github.com/edmaputra/homelabs.git /tmp/homelabs
-      - cd /tmp/homelabs
-      - F=apps/ilmiya-backend/kustomization.yaml
-      - '[ -f "$F" ] || { echo "No $F yet (created in Phase 8B) - skipping bump"; exit 0; }'
-      - sed -i "s/newTag: .*/newTag: \"${CI_PIPELINE_NUMBER}\"/" "$F"
-      - git config user.name "woodpecker-ci"
-      - git config user.email "ci@ed.local"
-      - git commit -am "ilmiya-backend → ${CI_PIPELINE_NUMBER}" || { echo "no change"; exit 0; }
-      - git push
+      - |
+        cd /tmp/homelabs
+        F=apps/ilmiya-backend/kustomization.yaml
+        if [ ! -f "$F" ]; then
+          echo "No $F yet (created in Phase 8B) - skipping bump"
+          exit 0
+        fi
+        sed -i "s/newTag: .*/newTag: \"${CI_PIPELINE_NUMBER}\"/" "$F"
+        git config user.name "woodpecker-ci"
+        git config user.email "ci@ed.local"
+        git commit -am "ilmiya-backend -> ${CI_PIPELINE_NUMBER}" || { echo "no change"; exit 0; }
+        git push
