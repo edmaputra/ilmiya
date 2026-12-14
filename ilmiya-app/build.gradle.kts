@@ -35,7 +35,7 @@ dependencies {
     implementation("org.flywaydb:flyway-database-postgresql")
 
     // OpenAPI / Swagger Documentation
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.0")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
 
     // HashiCorp Vault & Consul Configuration & Discovery
     implementation("org.springframework.cloud:spring-cloud-starter-vault-config")

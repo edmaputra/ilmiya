@@ -1,6 +1,6 @@
 # Ilmiya
 
-> Multi-tenant School Management System (SMS) and Educational ERP built with Kotlin 2.3, Spring Boot 4.1.2, and Java 25.
+> Multi-tenant School Management System (SMS) and Educational ERP built with Kotlin 2.4, Spring Boot 4.2.0, and Java 25.
 
 ---
 
@@ -16,8 +16,8 @@ For the full product vision, target market segments, and roadmap breakdown, see:
 
 ## Architecture & Technology Stack
 
-- **Language & Runtime**: Kotlin 2.3.21, Java 25 (with `ScopedValue` multi-tenancy context)
-- **Framework**: Spring Boot 4.1.2
+- **Language & Runtime**: Kotlin 2.4.21, Java 25 (with `ScopedValue` multi-tenancy context)
+- **Framework**: Spring Boot 4.2.0
 - **Database & Persistence**: PostgreSQL with Flyway database migrations and Spring Data JPA
 - **API Documentation**: OpenAPI 3 with Swagger UI
 - **Architecture Pattern**: Hexagonal Architecture (Ports and Adapters) & Domain-Driven Design (DDD)

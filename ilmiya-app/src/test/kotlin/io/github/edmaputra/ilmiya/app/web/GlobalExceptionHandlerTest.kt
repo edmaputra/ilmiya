@@ -131,7 +131,7 @@ class GlobalExceptionHandlerTest {
 
         val response = handler.handleValidationErrors(ex, request)
 
-        assertThat(response.status).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY.value())
+        assertThat(response.status).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT.value())
         assertThat(response.title).isEqualTo("Validation Failed")
         assertThat(response.detail).contains("1 validation error")
         assertThat(response.properties?.get("errors")).isNotNull
@@ -143,7 +143,7 @@ class GlobalExceptionHandlerTest {
 
         val response = handler.handleDomainException(ex, request)
 
-        assertThat(response.status).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY.value())
+        assertThat(response.status).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT.value())
         assertThat(response.title).isEqualTo("Unprocessable Entity")
         assertThat(response.detail).isEqualTo("Domain business rule failed")
     }
