@@ -14,6 +14,7 @@ services:
   # Docker-in-Docker for Testcontainers (needs Trusted -> Security + Volumes)
   - name: docker
     image: docker:28-dind
+    privileged: true
     environment:
       DOCKER_TLS_CERTDIR: ""
     ports:
@@ -24,6 +25,10 @@ services:
       kubernetes:
         securityContext:
           privileged: true
+          apparmorProfile:
+            type: Unconfined
+          seccompProfile:
+            type: Unconfined
         resources:
           requests: { cpu: 250m, memory: 512Mi }
           limits: { cpu: 2000m, memory: 2Gi }
