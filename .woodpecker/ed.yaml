@@ -10,9 +10,27 @@ clone:
       submodule-override:
         .agents: https://github.com/edmaputra/ed-agent-standards.git
 
+services:
+  # Docker-in-Docker for Testcontainers (needs Trusted -> Security + Volumes)
+  - name: docker
+    image: docker:28-dind
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    ports:
+      - 2375
+    volumes:
+      - woodpecker-docker-cache:/var/lib/docker
+    backend_options:
+      kubernetes:
+        securityContext:
+          privileged: true
+        resources:
+          requests: { cpu: 250m, memory: 512Mi }
+          limits: { cpu: 2000m, memory: 2Gi }
+
 steps:
   # ---------------------------------------------------------------
-  # 1. Tests + coverage
+  # 1. Tests + coverage (Testcontainers via the docker service)
   # ---------------------------------------------------------------
   - name: test-and-coverage
     image: eclipse-temurin:25-jdk
@@ -20,7 +38,16 @@ steps:
       - woodpecker-gradle-cache:/root/.gradle
     environment:
       TZ: Asia/Jakarta
+      DOCKER_HOST: tcp://docker:2375
+      TESTCONTAINERS_HOST_OVERRIDE: docker
+      TESTCONTAINERS_RYUK_DISABLED: "true"
     commands:
+      - echo "==> Waiting for the Docker-in-Docker service..."
+      - |
+        bash -c 'for i in $(seq 1 30); do
+          (echo > /dev/tcp/docker/2375) 2>/dev/null && { echo "docker is ready"; exit 0; }
+          echo "waiting for docker..."; sleep 2
+        done; echo "docker did not come up"; exit 1'
       - echo "==> Running tests with JaCoCo coverage..."
       - |
         export GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx1536m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC' -Dorg.gradle.workers.max=1"
