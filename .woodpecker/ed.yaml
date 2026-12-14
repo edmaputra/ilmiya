@@ -118,7 +118,7 @@ steps:
     image: alpine/git:latest
     environment:
       GH_TOKEN:
-        from_secret: homelab_token
+        from_secret: homelabs_token
     commands:
       - git clone --depth 1 https://x-access-token:$GH_TOKEN@github.com/edmaputra/homelabs.git /tmp/homelabs
       - |
