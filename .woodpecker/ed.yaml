@@ -46,6 +46,7 @@ steps:
       DOCKER_HOST: tcp://docker:2375
       TESTCONTAINERS_HOST_OVERRIDE: docker
       TESTCONTAINERS_RYUK_DISABLED: "true"
+      JAVA_TOOL_OPTIONS: "-XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true -Dnet.bytebuddy.experimental=true"
     commands:
       - echo "==> Waiting for the Docker-in-Docker service..."
       - |
