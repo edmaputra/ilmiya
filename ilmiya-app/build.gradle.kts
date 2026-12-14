@@ -1,10 +1,26 @@
 plugins {
     id("org.springframework.boot")
+    id("com.google.cloud.tools.jib")
 }
 
 springBoot {
     mainClass.set("io.github.edmaputra.ilmiya.IlmiyaApplicationKt")
     buildInfo()
+}
+
+jib {
+    from {
+        image = "eclipse-temurin:25-jre"            // same runtime base as the Dockerfile
+    }
+    to {
+        image = "ilmiya-backend"                    // CI overrides this with the full registry path
+    }
+    container {
+        ports = listOf("8080")
+        environment = mapOf("SERVER_PORT" to "8080")
+        user = "1000:1000"                          // non-root, like the Dockerfile's appuser
+        creationTime.set("USE_CURRENT_TIMESTAMP")
+    }
 }
 
 
