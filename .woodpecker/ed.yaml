@@ -1,0 +1,131 @@
+when:
+  - event: [push, manual]
+    branch: [main, master]
+
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      recursive: true
+      submodule-override:
+        .agents: https://github.com/edmaputra/ed-agent-standards.git
+
+steps:
+  # ---------------------------------------------------------------
+  # 1. Tests + coverage (from ed-devops)
+  # ---------------------------------------------------------------
+  - name: test-and-coverage
+    image: eclipse-temurin:25-jdk
+    volumes:
+      - woodpecker-gradle-cache:/root/.gradle
+    commands:
+      - echo "==> Running tests with JaCoCo coverage..."
+      - export GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx1536m -XX:+UseG1GC' -Dorg.gradle.workers.max=2"
+      - ./gradlew check jacocoAggregateReport --max-workers=2 --parallel --build-cache --no-daemon
+      - echo "==> Verifying code coverage meets minimum threshold (80%)..."
+      - |
+        MIN_COV="80"
+        REPORT_CSV="build/reports/jacoco/aggregate/jacoco.csv"
+        if [ ! -f "$REPORT_CSV" ]; then
+          REPORT_FILES=$(find . -name "*.csv" -path "*/reports/jacoco/*" 2>/dev/null | tr '\n' ' ')
+        else
+          REPORT_FILES="$REPORT_CSV"
+        fi
+
+        if [ -z "$REPORT_FILES" ]; then
+          echo "ERROR: No JaCoCo coverage reports found. Unable to verify coverage threshold."
+          exit 1
+        fi
+
+        echo "==> Verifying JaCoCo code coverage from: $REPORT_FILES"
+        awk -F',' -v min_cov="$MIN_COV" '
+          NR > 1 && $4 ~ /^[0-9]+$/ {
+            inst_miss += $4; inst_cov += $5;
+            branch_miss += $6; branch_cov += $7;
+            line_miss += $8; line_cov += $9;
+          }
+          END {
+            inst_total = inst_miss + inst_cov;
+            line_total = line_miss + line_cov;
+            branch_total = branch_miss + branch_cov;
+
+            if (line_total == 0 && inst_total == 0) {
+              print "ERROR: Coverage reports contain 0 lines and 0 instructions.";
+              exit 1;
+            }
+
+            line_pct = (line_total > 0) ? (line_cov / line_total) * 100 : 0;
+            inst_pct = (inst_total > 0) ? (inst_cov / inst_total) * 100 : 0;
+            branch_pct = (branch_total > 0) ? (branch_cov / branch_total) * 100 : 0;
+
+            printf "\n==========================================================\n";
+            printf " JaCoCo Code Coverage Verification Summary\n";
+            printf "==========================================================\n";
+            printf "  Line Coverage        : %6.2f%% (%d / %d lines)\n", line_pct, line_cov, line_total;
+            printf "  Instruction Coverage : %6.2f%% (%d / %d instructions)\n", inst_pct, inst_cov, inst_total;
+            if (branch_total > 0) {
+              printf "  Branch Coverage      : %6.2f%% (%d / %d branches)\n", branch_pct, branch_cov, branch_total;
+            }
+            printf "  Required Threshold   : %6.2f%%\n", min_cov;
+            printf "==========================================================\n\n";
+
+            eval_pct = (line_total > 0) ? line_pct : inst_pct;
+            if (eval_pct < min_cov) {
+              printf "FAILED: Code coverage (%.2f%%) is below the required threshold of %.2f%%!\n", eval_pct, min_cov;
+              exit 1;
+            } else {
+              printf "PASSED: Code coverage (%.2f%%) satisfies the required threshold of %.2f%%.\n\n", eval_pct, min_cov;
+            }
+          }
+        ' $REPORT_FILES
+    backend_options:
+      kubernetes:
+        resources:
+          requests: { cpu: 1000m, memory: 1536Mi }
+          limits: { cpu: 3000m, memory: 3Gi }
+
+  # ---------------------------------------------------------------
+  # 2. Build + push the image with Jib (no Docker, no privileges)
+  # ---------------------------------------------------------------
+  - name: build-and-push-image
+    image: eclipse-temurin:25-jdk
+    volumes:
+      - woodpecker-gradle-cache:/root/.gradle
+    environment:
+      REG_USER:
+        from_secret: registry_user
+      REG_TOKEN:
+        from_secret: registry_token
+    commands:
+      - export GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx1024m' -Dorg.gradle.workers.max=2"
+      - >
+        ./gradlew :ilmiya-app:jib --no-daemon
+        -Djib.to.image=git.int.edmaputra.my.id/edmaputra/ilmiya-backend:${CI_PIPELINE_NUMBER}
+        -Djib.to.auth.username="$REG_USER"
+        -Djib.to.auth.password="$REG_TOKEN"
+        -Djib.allowInsecureRegistries=true
+        -Djib.sendCredentialsOverHttp=true
+    backend_options:
+      kubernetes:
+        resources:
+          requests: { cpu: 500m, memory: 1Gi }
+          limits: { cpu: 2000m, memory: 2Gi }
+
+  # ---------------------------------------------------------------
+  # 3. Bump the tag in homelabs → Argo CD deploys (active from Phase 8B)
+  # ---------------------------------------------------------------
+  - name: bump-homelabs
+    image: alpine/git:latest
+    environment:
+      GH_TOKEN:
+        from_secret: homelabs_token
+    commands:
+      - git clone --depth 1 https://x-access-token:$GH_TOKEN@github.com/edmaputra/homelabs.git /tmp/homelabs
+      - cd /tmp/homelabs
+      - F=apps/ilmiya-backend/kustomization.yaml
+      - '[ -f "$F" ] || { echo "No $F yet (created in Phase 8B) - skipping bump"; exit 0; }'
+      - sed -i "s/newTag: .*/newTag: \"${CI_PIPELINE_NUMBER}\"/" "$F"
+      - git config user.name "woodpecker-ci"
+      - git config user.email "ci@ed.local"
+      - git commit -am "ilmiya-backend → ${CI_PIPELINE_NUMBER}" || { echo "no change"; exit 0; }
+      - git push

@@ -113,7 +113,7 @@ class GlobalExceptionHandler {
         }
         log.warn("Validation error: {}", fieldErrors)
         val problem = ProblemDetail.forStatusAndDetail(
-            HttpStatus.UNPROCESSABLE_ENTITY,
+            HttpStatus.UNPROCESSABLE_CONTENT,
             "Request contains ${fieldErrors.size} validation error(s)."
         )
         problem.title = "Validation Failed"
@@ -127,7 +127,7 @@ class GlobalExceptionHandler {
     fun handleDomainException(ex: DomainException, request: HttpServletRequest): ProblemDetail {
         log.error("Domain exception: {}", ex.message, ex)
         val problem = ProblemDetail.forStatusAndDetail(
-            HttpStatus.UNPROCESSABLE_ENTITY,
+            HttpStatus.UNPROCESSABLE_CONTENT,
             ex.message ?: "Business rule violation"
         )
         problem.title = "Unprocessable Entity"

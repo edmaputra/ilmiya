@@ -1,11 +1,12 @@
 plugins {
     java
     jacoco
-    kotlin("jvm") version "2.3.21" apply false
-    kotlin("plugin.spring") version "2.3.21" apply false
-    kotlin("plugin.jpa") version "2.3.21" apply false
-    id("org.springframework.boot") version "4.1.2" apply false
+    kotlin("jvm") version "2.4.21" apply false
+    kotlin("plugin.spring") version "2.4.21" apply false
+    kotlin("plugin.jpa") version "2.4.21" apply false
+    id("org.springframework.boot") version "4.2.0" apply false
     id("io.spring.dependency-management") version "1.1.7" apply false
+    id("com.google.cloud.tools.jib") version "3.5.6" apply false
 }
 
 allprojects {
@@ -27,7 +28,7 @@ subprojects {
     apply(plugin = "io.spring.dependency-management")
 
     jacoco {
-        toolVersion = "0.8.14"
+        toolVersion = "0.8.16"
     }
 
     java {
@@ -38,8 +39,8 @@ subprojects {
 
     the<io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension>().apply {
         imports {
-            mavenBom("org.springframework.boot:spring-boot-dependencies:4.1.2")
-            mavenBom("org.springframework.cloud:spring-cloud-dependencies:2025.1.4")
+            mavenBom("org.springframework.boot:spring-boot-dependencies:4.2.0")
+            mavenBom("org.springframework.cloud:spring-cloud-dependencies:2026.0.0")
         }
     }
 
@@ -59,9 +60,9 @@ subprojects {
         // Testing
         "testImplementation"("org.junit.jupiter:junit-jupiter")
         "testImplementation"("org.assertj:assertj-core")
-        "testImplementation"("com.tngtech.archunit:archunit-junit5:1.4.1")
-        "testImplementation"("io.mockk:mockk:1.13.17")
-        "testImplementation"("com.ninja-squad:springmockk:4.0.2")
+        "testImplementation"("com.tngtech.archunit:archunit-junit6:1.5.1")
+        "testImplementation"("io.mockk:mockk:1.14.13")
+        "testImplementation"("com.ninja-squad:springmockk:5.0.1")
         "testImplementation"("org.mockito:mockito-core")
         "testImplementation"("org.mockito:mockito-junit-jupiter")
         "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
@@ -70,7 +71,7 @@ subprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
-            freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
+            freeCompilerArgs.add("-Xjsr305=strict")
         }
     }
 
@@ -114,7 +115,7 @@ subprojects {
 }
 
 jacoco {
-    toolVersion = "0.8.14"
+    toolVersion = "0.8.16"
 }
 
 val aggregateJacocoExclusions = listOf(
