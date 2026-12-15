@@ -119,6 +119,9 @@ steps:
         ' $REPORT_FILES
     backend_options:
       kubernetes:
+        securityContext:
+          apparmorProfile:
+            type: Unconfined
         resources:
           requests: { cpu: 1000m, memory: 2Gi }
           limits: { cpu: 3000m, memory: 4Gi }
